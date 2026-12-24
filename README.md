@@ -9,17 +9,18 @@ Blood is pre-alpha, and so is this plugin.
 ## Requirements
 
 - sbt 2
-- [Blood](https://github.com/anomalyco/blood#get-started) 0.0.22 (`blood` on the `PATH` or in `~/.blood/bin`) and Clang 16+
+- [Blood](https://github.com/anomalyco/blood#get-started) (`blood` on the `PATH` or in `~/.blood/bin`) and Clang 16+
 - Scala Native 0.5, or Java 22+ on the JVM
 
 ## Setup
 
-The plugin is not published yet. Run `sbt publishLocal` in this repository, then:
-
 ```scala
 // project/plugins.sbt
-addSbtPlugin("io.github.kijuky" % "sbt-blood" % "0.1.0-SNAPSHOT")
+addSbtPlugin("io.github.kijuky" % "sbt-blood-0.0.22" % "0.1.0")
 ```
+
+The artifact name ends with the Blood version. The plugin always uses that version,
+and Blood downloads it if it is not installed.
 
 ```scala
 // build.sbt
@@ -91,3 +92,11 @@ Functions with other types are skipped with a warning.
 
 - One Blood package per Scala Native binary, because the Blood runtime is linked statically.
 - The library is built for the machine that runs sbt. A JVM jar works only on the same OS and CPU.
+
+## Release
+
+Push a tag `vX.Y.Z`.
+
+## License
+
+Apache-2.0
