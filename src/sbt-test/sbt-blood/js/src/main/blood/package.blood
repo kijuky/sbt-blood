@@ -1,0 +1,5 @@
+Package {
+    name: "text-tools"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["add_longs", "add_shorts", "version", "count_byte", "fill_all", "divide", "widen", "is_positive", "scale", "greeting"] }
+}

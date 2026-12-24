@@ -122,7 +122,7 @@ private[sbtblood] object JvmBinding {
       s"val result = C.${function.symbol}.invoke(${args.mkString(", ")}).asInstanceOf[${Binding.result(function)}]"
     val body = (copyIn ++ Seq(invoke) ++ copyOut :+ "result").mkString("\n")
     s"""${Binding.signature(function)} =
-       |  call(arena => {
+       |  call(${if (slices.isEmpty) "_" else "arena"} => {
        |${Binding.indent(body, 4)}
        |  })""".stripMargin
   }

@@ -2,7 +2,7 @@
 
 An sbt 2 plugin to call [Blood](https://github.com/anomalyco/blood) from Scala.
 It builds `.blood` sources as a C ABI library and generates the Scala code to call it,
-for both Scala Native and the JVM.
+for Scala Native, the JVM and Scala.js.
 
 Blood is pre-alpha, and so is this plugin.
 
@@ -10,13 +10,16 @@ Blood is pre-alpha, and so is this plugin.
 
 - sbt 2
 - [Blood](https://github.com/anomalyco/blood#get-started) (`blood` on the `PATH` or in `~/.blood/bin`) and Clang 16+
-- Scala Native 0.5, or Java 22+ on the JVM
+- One of:
+  - Scala Native 0.5
+  - Java 22+ on the JVM
+  - Scala.js 1.23+, and `wasm-ld` of LLVM 23+ (`brew install lld`) on the `PATH` or in `BLOOD_WASM_LD`
 
 ## Setup
 
 ```scala
 // project/plugins.sbt
-addSbtPlugin("io.github.kijuky" % "sbt-blood-0.0.22" % "0.1.0")
+addSbtPlugin("io.github.kijuky" % "sbt-blood-0.0.22" % "0.2.0")
 ```
 
 The artifact name ends with the Blood version. The plugin always uses that version,
@@ -26,9 +29,10 @@ and Blood downloads it if it is not installed.
 // build.sbt
 enablePlugins(BloodNativePlugin) // Scala Native
 enablePlugins(BloodJvmPlugin)    // JVM
+enablePlugins(BloodJsPlugin)     // Scala.js
 ```
 
-Enable one of the two. On the JVM, run with `--enable-native-access=ALL-UNNAMED`.
+Enable one of them. On the JVM, run with `--enable-native-access=ALL-UNNAMED`.
 
 ## Usage
 
@@ -78,6 +82,16 @@ A Blood trap, such as an integer overflow or an out-of-bounds index, is thrown a
 Unsigned values keep their bits: `255u8` is `-1: Byte`.
 Functions with other types are skipped with a warning.
 
+## Scala.js
+
+The Blood code is compiled to WebAssembly and embedded in the generated Scala code,
+so there is no `.wasm` file to serve or to bundle.
+
+- Arrays are copied to and from the memory of the WebAssembly module.
+  Pass a lot of data in one call rather than a little in many calls.
+- The module is compiled synchronously on the first call. Browsers limit its size on the main thread.
+- A page with a Content Security Policy needs `'wasm-unsafe-eval'` in `script-src`.
+
 ## Keys
 
 | Key | Default | |
@@ -92,6 +106,7 @@ Functions with other types are skipped with a warning.
 
 - One Blood package per Scala Native binary, because the Blood runtime is linked statically.
 - The library is built for the machine that runs sbt. A JVM jar works only on the same OS and CPU.
+  Scala.js output works everywhere.
 
 ## Release
 

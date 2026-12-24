@@ -14,6 +14,12 @@ private[sbtblood] object Binding {
     s"def ${Names.lowerCamel(function.symbol)}(${params.mkString(", ")}): ${result(function)}"
   }
 
+  def hasSlice(function: Function): Boolean =
+    function.params.exists {
+      case Param.Slice(_, _, _) => true
+      case Param.Value(_, _)    => false
+    }
+
   def result(function: Function): String =
     function.result.fold("Unit")(_.scala)
 

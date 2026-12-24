@@ -23,6 +23,15 @@ jobs:
           java-version: 25
           cache: sbt
       - uses: sbt/setup-sbt@9491e4c02f17d1c7117b88ca1d882a6eb61c1895 # v1.6.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Scala.js の WebAssembly 出力を動かせる版
+          node-version: 26
+      - name: Install wasm-ld
+        run: |
+          PATH="$PATH:/home/linuxbrew/.linuxbrew/bin"
+          brew install --quiet lld
+          echo "BLOOD_WASM_LD=$(brew --prefix lld)/bin/wasm-ld" >> "$GITHUB_ENV"
       - name: Install Blood
         run: |
           BLOOD_VERSION=$(cat .blood-version)

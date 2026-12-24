@@ -1,0 +1,4 @@
+namespace tiny
+
+@export("answer")
+pub fn answer() -> i32 { 42 }
