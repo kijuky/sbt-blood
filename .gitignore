@@ -1,0 +1,7 @@
+target/
+.blood/
+.bsp/
+.idea/
+.metals/
+.bloop/
+.DS_Store

@@ -1,0 +1,8 @@
+> bloodCheck
+> bloodTest
+> run 1
+-> run 2
+# Only the body changes: the new code must be linked.
+> changeBlood
+> run 2
+$ absent src/main/blood/.blood
