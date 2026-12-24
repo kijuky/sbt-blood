@@ -1,0 +1,52 @@
+namespace text_tools
+
+@export("version")
+pub fn version() -> i32 { 1 }
+
+@export("count_byte")
+pub fn count_byte(text: [u8], needle: u8) -> u64 {
+    let n: u64 = 0
+    for i in 0..text.len {
+        if text[i] == needle { n += 1 }
+    }
+    n
+}
+
+@export("fill_all")
+pub fn fill_all(mut out: [i32], value: i32) {
+    for i in 0..out.len { out[i] = value }
+}
+
+@export("divide")
+pub fn divide(a: i64, b: i64) -> i64 { a / b }
+
+@export("widen")
+pub fn widen(a: u8, b: u16, c: i8, d: i16) -> i64 {
+    a.to_i64() * 1000000 + b.to_i64() * 1000 + c.to_i64() * 10 + d.to_i64()
+}
+
+@export("is_positive")
+pub fn is_positive(value: i32, invert: bool) -> bool { (value > 0) != invert }
+
+@export("scale")
+pub fn scale(values: [f64], factor: f32) -> f64 {
+    let sum: f64 = 0.0
+    for i in 0..values.len { sum += values[i] }
+    sum * factor.to_f64()
+}
+
+// Not callable from Scala yet: the build must warn and go on.
+@export("greeting")
+pub fn greeting(name: std.ffi.CStr) -> bool { true }
+
+test "counts bytes" { assert count_byte(b"banana", 'a') == 3 }
+
+@export("add_longs")
+pub fn add_longs(mut values: [i64], value: i64) {
+    for i in 0..values.len { values[i] += value }
+}
+
+@export("add_shorts")
+pub fn add_shorts(mut values: [i16], other: [i16]) {
+    for i in 0..values.len { values[i] += other[i] }
+}

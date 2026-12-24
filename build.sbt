@@ -47,6 +47,7 @@ lazy val root =
       // scaladoc は、sbt が渡す -classpath に必ず警告を出す: https://github.com/scala/scala3/issues/27293
       Compile / doc / logLevel := Level.Error,
       addSbtPlugin("org.scala-native" % "sbt-scala-native" % "0.5.13"),
+      addSbtPlugin("org.scala-js" % "sbt-scalajs" % "1.23.0"),
       libraryDependencies += "org.scalameta" %% "munit" % "1.3.6" % Test,
       scriptedLaunchOpts ++= Seq(
         "-Xmx1024M",

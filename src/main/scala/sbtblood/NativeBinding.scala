@@ -3,12 +3,22 @@ package sbtblood
 /** Scala Native から Blood の関数を呼ぶ Scala のコードを作る。 */
 private[sbtblood] object NativeBinding {
 
-  def generate(pkg: String, name: String, functions: Seq[Function]): String =
+  def generate(pkg: String, name: String, functions: Seq[Function]): String = {
+    // 使わないものを出すと、-Wunused の警告になる
+    val (unsignedImport, pointer) =
+      if (functions.exists(Binding.hasSlice))
+        (
+          "import scala.scalanative.unsigned.*\n",
+          """  private def pointer[A](array: Array[A]): Ptr[A] =
+            |    if (array.isEmpty) null else array.at(0)
+            |
+            |""".stripMargin
+        )
+      else ("", "")
     s"""package $pkg
        |
        |import scala.scalanative.unsafe.*
-       |import scala.scalanative.unsigned.*
-       |
+       |$unsignedImport
        |object $name {
        |${Binding.Trap}
        |  @extern
@@ -27,12 +37,10 @@ private[sbtblood] object NativeBinding {
        |    result
        |  }
        |
-       |  private def pointer[A](array: Array[A]): Ptr[A] =
-       |    if (array.isEmpty) null else array.at(0)
-       |
-       |${Binding.indent(functions.map(definition).mkString("\n\n"), 2)}
+       |$pointer${Binding.indent(functions.map(definition).mkString("\n\n"), 2)}
        |}
        |""".stripMargin
+  }
 
   private def declaration(function: Function): String = {
     val params =

@@ -1,0 +1,12 @@
+> bloodCheck
+> bloodTest
+> run
+> set expected := "2"
+> checkFailure
+# Only the body changes: the new code must be embedded.
+> changeBlood
+> run
+# A trap is caught in another way when Scala.js itself emits WebAssembly.
+> useWebAssembly
+> run
+$ absent src/main/blood/.blood
