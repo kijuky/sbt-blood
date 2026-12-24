@@ -1,5 +1,5 @@
 organization := "io.github.kijuky"
-homepage := Some(url("https://github.com/kijuky/sbt-blood"))
+homepage := Some(uri("https://github.com/kijuky/sbt-blood"))
 description := "Calls Blood from Scala"
 licenses := Seq(License.Apache2)
 versionScheme := Some("early-semver")
@@ -9,7 +9,7 @@ developers :=
       "kijuky",
       "Kizuki YASUE",
       "40358+kijuky@users.noreply.github.com",
-      url("https://github.com/kijuky")
+      uri("https://github.com/kijuky")
     )
   )
 
@@ -44,10 +44,17 @@ lazy val root =
         )
         Seq(file)
       }.taskValue,
+      // scaladoc は、sbt が渡す -classpath に必ず警告を出す: https://github.com/scala/scala3/issues/27293
+      Compile / doc / logLevel := Level.Error,
       addSbtPlugin("org.scala-native" % "sbt-scala-native" % "0.5.13"),
       libraryDependencies += "org.scalameta" %% "munit" % "1.3.6" % Test,
       scriptedLaunchOpts ++= Seq(
         "-Xmx1024M",
+        // sbt 自身の部品に対する Java の警告を出さない
+        "--enable-native-access=ALL-UNNAMED",
+        "--sun-misc-unsafe-memory-access=allow",
+        // sbt 本体をサンプルごとに取り直さない
+        s"-Dsbt.boot.directory=${file(sys.props("user.home")) / ".sbt" / "boot"}",
         s"-Dplugin.name=${moduleName.value}",
         s"-Dplugin.version=${version.value}"
       ),
