@@ -1,1 +1,3 @@
-addSbtPlugin("io.github.kijuky" % "sbt-blood" % sys.props("plugin.version"))
+addSbtPlugin(
+  "io.github.kijuky" % sys.props("plugin.name") % sys.props("plugin.version")
+)

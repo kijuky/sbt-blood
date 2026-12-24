@@ -6,7 +6,7 @@ import sbt.util.Logger
 import scala.sys.process.Process
 import scala.sys.process.ProcessLogger
 
-/** `blood` コマンドを動かす。ストアは store に置き、ソースのフォルダーを汚さない。 */
+/** `blood` コマンドを、このプラグインが対応する版で動かす。ストアは store に置き、ソースのフォルダーを汚さない。 */
 private[sbtblood] final class Blood(
     executable: String,
     source: File,
@@ -17,7 +17,11 @@ private[sbtblood] final class Blood(
     val command = Seq(executable, "--db", store.getPath) ++ args
     log.debug(command.mkString(" "))
     val code =
-      Process(command, source) ! ProcessLogger(log.info(_), log.error(_))
+      Process(
+        command,
+        source,
+        "BLOOD_TOOLCHAIN" -> BloodVersion
+      ) ! ProcessLogger(log.info(_), log.error(_))
     if (code != 0) sys.error(s"`blood ${args.mkString(" ")}` failed ($code)")
   }
 
